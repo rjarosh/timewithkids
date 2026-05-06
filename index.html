@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time With Your Child</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #f4f3f0;
+      --bg2:        #ffffff;
+      --bg3:        #eeede9;
+      --border:     rgba(0,0,0,0.08);
+      --border2:    rgba(0,0,0,0.05);
+      --blue:       #2f6db5;
+      --blue-light: #4a8fd4;
+      --blue-dim:   rgba(47,109,181,0.15);
+      --amber:      #b5782a;
+      --red:        #a03828;
+      --text:       #1a1916;
+      --text-mid:   #5a5650;
+      --text-faint: #9a9490;
+      --mono:       'DM Mono', monospace;
+      --sans:       'Inter', system-ui, sans-serif;
+      --thumb-r:    9;  /* px — half of thumb width, used in JS too */
+    }
+
+    html, body { min-height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      padding: 0 1rem 5rem;
+    }
+
+    /* HEADER */
+    header {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 4rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    h1 strong {
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .subtitle {
+      margin-top: 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--text-mid);
+      line-height: 1.75;
+      max-width: 680px;
+    }
+
+    /* CARD */
+    main { max-width: 680px; margin: 2.5rem auto 0; }
+
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2.5rem 2.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    }
+
+    /* STAT */
+    .stat-block { text-align: center; margin-bottom: 2.25rem; }
+
+    .big-pct {
+      font-size: clamp(5rem, 17vw, 7.5rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      padding-right: 0.15em
+      transition: color 0.4s ease;
+      color: var(--blue);
+    }
+
+    .big-pct sup { font-size: 0.3em; vertical-align: super; opacity: 0.5; }
+
+    .stat-label {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--text-mid);
+      margin-top: 0.4rem;
+    }
+
+    .phase-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.3em 0.9em;
+      border: 1px solid var(--blue);
+      border-radius: 999px;
+      color: var(--blue);
+      transition: color 0.4s, border-color 0.4s;
+    }
+
+    /* PROGRESS BAR */
+    .progress-track {
+      height: 3px;
+      background: var(--bg3);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 2px;
+      transition: width 0.04s linear, background 0.4s ease;
+    }
+
+    /* SLIDER */
+    .slider-outer { position: relative; margin-bottom: 0; }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 28px;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      display: block;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--blue);
+      margin-top: -8px;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1px var(--blue), 0 2px 6px rgba(47,109,181,0.3);
+      transition: transform 0.15s;
+    }
+
+    input[type=range]:hover::-webkit-slider-thumb {
+      transform: scale(1.15);
+    }
+
+    input[type=range]::-moz-range-track {
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+    }
+
+    input[type=range]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    /* Tick row — positions set by JS after layout */
+    .tick-row {
+      position: relative;
+      height: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tick-row span {
+      position: absolute;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 300;
+      color: var(--text-faint);
+      letter-spacing: 0.05em;
+      top: 0;
+      white-space: nowrap;
+    }
+
+    .age-readout {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--text-faint);
+      margin-bottom: 0;
+    }
+
+    .age-readout span { color: var(--text-mid); font-weight: 400; }
+
+    /* DIVIDER */
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2rem 0 1.5rem;
+    }
+
+    .section-divider::before,
+    .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .section-divider span {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      white-space: nowrap;
+    }
+
+    /* CHART */
+    .chart-wrap { position: relative; height: 240px; }
+
+    /* FOOTNOTE */
+    .footnote {
+      margin-top: 1.75rem;
+      font-size: 0.78rem;
+      color: var(--text-faint);
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    /* PAGE FOOTER */
+    footer {
+      max-width: 680px;
+      margin: 2.5rem auto 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--text-faint);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 560px) {
+      .card { padding: 1.75rem 1.25rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="eyebrow">A meditation on parenthood &amp; time</p>
+    <h1>The Hours<br>You Have <strong>Left</strong></h1>
+    <p class="subtitle">Back of the envelope math suggests that by the time a child leaves home at 18, roughly 90% of your total in-person time together has already passed. See where you are in this window.</p>
+  </header>
+
+  <main>
+    <div class="card">
+
+      <div class="stat-block">
+        <div class="big-pct" id="pct">0<sup>%</sup></div>
+        <div class="stat-label">of your time spent together has passed</div>
+        <div class="phase-tag" id="phaseTag">Baby &amp; toddler years</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="bar" style="width:0%"></div>
+      </div>
+
+      <div class="slider-outer">
+        <input type="range" min="0" max="1800" step="1" value="0" id="ageSlider" aria-label="Child's age">
+      </div>
+      <!-- Tick labels positioned by JS -->
+      <div class="tick-row" id="tickRow">
+        <span data-age="0">0</span>
+        <span data-age="300">3</span>
+        <span data-age="600">6</span>
+        <span data-age="900">9</span>
+        <span data-age="1200">12</span>
+        <span data-age="1500">15</span>
+        <span data-age="1800">18</span>
+      </div>
+      <div class="age-readout">Age — <span id="ageOut">0</span></div>
+
+      <div class="section-divider"><span>Time remaining</span></div>
+
+      <div class="chart-wrap">
+        <canvas id="curveChart" aria-label="Line chart showing remaining close time with child from age 0 to 18"></canvas>
+      </div>
+
+      <p class="footnote">
+        Calibrated to two anchors: 75% of close time has passed by age 12, and 90% by age 18.<br>
+      </p>
+
+    </div>
+  </main>
+
+  <footer>
+    <span>Based on <a href="https://waitbutwhy.com/2015/12/the-tail-end.html" target="_">Tim Urban's research</span>
+  </footer>
+
+  <script>
+    /* ── DATA ── */
+    const yearlyWeights = [
+      1.00, 0.96, 0.91, 0.86, 0.80,
+      0.52, 0.46, 0.42, 0.38, 0.34,
+      0.30, 0.27,
+      0.14, 0.12, 0.10,
+      0.08, 0.06, 0.05,
+    ];
+
+    const STEPS = 1800;
+
+    function buildCumulative(weights, targets) {
+      const seg1 = weights.slice(0, 12), seg2 = weights.slice(12);
+      const sum1 = seg1.reduce((a,b)=>a+b,0), sum2 = seg2.reduce((a,b)=>a+b,0);
+      const cum = new Float32Array(STEPS + 1);
+      for (let i = 0; i <= STEPS; i++) {
+        const age = i / 100;
+        let total = 0;
+        for (let y = 0; y < 18; y++) {
+          if (age <= y) break;
+          const frac = Math.min(age, y+1) - y;
+          total += y < 12
+            ? (frac * weights[y] / sum1) * targets.age12
+            : (frac * weights[y] / sum2) * (targets.age18 - targets.age12);
+        }
+        cum[i] = total;
+      }
+      return cum;
+    }
+
+    const cumulative = buildCumulative(yearlyWeights, { age12: 75, age18: 90 });
+
+    const phases = [
+      { upTo: 3,  label: "Baby & toddler years",            hex: "#2f6db5" },
+      { upTo: 6,  label: "Preschool years",                    hex: "#2f6db5" },
+      { upTo: 11, label: "Elementary school years",            hex: "#b5782a" },
+      { upTo: 14, label: "Middle school — independence grows", hex: "#b5782a" },
+      { upTo: 18, label: "High school — last years of living together",    hex: "#a03828" },
+    ];
+
+    function getPhase(age) {
+      return phases.find(p => age <= p.upTo) || phases[phases.length-1];
+    }
+
+    /* ── CHART ── */
+    const chartLabels = Array.from({ length: 19 }, (_, i) => i);
+    const chartData   = chartLabels.map(age => {
+      const step = Math.min(Math.round(age * 100), STEPS);
+      return parseFloat((100 - cumulative[step]).toFixed(2));
+    });
+
+    const ctx  = document.getElementById('curveChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(47,109,181,0.12)');
+    grad.addColorStop(1, 'rgba(47,109,181,0.01)');
+
+    const chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [
+          {
+            data: chartData,
+            borderColor: '#2f6db5',
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.35,
+            fill: true,
+            backgroundColor: grad,
+          },
+          {
+            data: [],
+            borderWidth: 0,
+            pointRadius: 7,
+            pointBackgroundColor: '#2f6db5',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2.5,
+            showLine: false,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#1a1916',
+            titleColor: '#9a9490',
+            bodyColor: '#f4f3f0',
+            borderColor: 'rgba(0,0,0,0.1)',
+            borderWidth: 1,
+            titleFont: { family: "'DM Mono', monospace", size: 10, weight: '300' },
+            bodyFont: { family: "'Inter', sans-serif", size: 13, weight: '300' },
+            padding: 10,
+            cornerRadius: 4,
+            callbacks: {
+              title: items => 'AGE  ' + items[0].label,
+              label: item => item.datasetIndex === 0 ? Math.round(item.raw) + '% of time remains' : '',
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: 'linear',
+            min: 0,
+            max: 18,
+            ticks: {
+              stepSize: 3,
+              color: '#9a9490',
+              font: { family: "'DM Mono', monospace", size: 10, weight: '300' },
+              callback: v => v,
+            },
+            grid: { color: 'rgba(0,0,0,0.04)' },
+            border: { color: 'rgba(0,0,0,0.08)' },
+          },
+          y: {
+            min: 0,
+            max: 100,
+            ticks: {
+              stepSize: 25,
+              color: '#9a9490',
+              font: { family: "'DM Mono', monospace", size: 10, weight: '300' },
+              callback: v => v <= 100 ? v + '%' : '',
+            },
+            grid: { color: 'rgba(0,0,0,0.04)' },
+            border: { color: 'rgba(0,0,0,0.08)' },
+          }
+        }
+      }
+    });
+
+    /* ── SLIDER TICK ALIGNMENT ──
+       The range thumb (width 18px, radius 9px) travels from its centre at
+       exactly thumbR px from the left edge to (trackWidth - thumbR) px.
+       So the fraction for a given value v in [min,max] is:
+         f = (v - min) / (max - min)
+         pixelX = thumbR + f * (trackWidth - 2*thumbR)
+       We position each tick label's centre at that pixelX.
+    */
+    const THUMB_R  = 9;   // half of 18px thumb
+    const slider   = document.getElementById('ageSlider');
+    const tickRow  = document.getElementById('tickRow');
+    const tickSpans = tickRow.querySelectorAll('span');
+
+    function positionTicks() {
+      const trackW = slider.offsetWidth;
+      const travel = trackW - 2 * THUMB_R;
+      tickSpans.forEach(span => {
+        const v = parseInt(span.dataset.age);
+        const f = v / 1800;
+        const x = THUMB_R + f * travel;
+        span.style.left = x + 'px';
+      });
+    }
+
+    // Position on load and on resize
+    window.addEventListener('resize', positionTicks);
+    // Use rAF to ensure layout is complete before measuring
+    requestAnimationFrame(positionTicks);
+
+    /* ── UPDATE ── */
+    const pctEl    = document.getElementById('pct');
+    const barEl    = document.getElementById('bar');
+    const ageOut   = document.getElementById('ageOut');
+    const phaseTag = document.getElementById('phaseTag');
+
+    function update() {
+      const step      = parseInt(slider.value);
+      const age       = step / 100;
+      const spent     = cumulative[step];
+      const remaining = 100 - spent;
+      const phase     = getPhase(age);
+
+      pctEl.innerHTML = Math.round(spent) + '<sup>%</sup>';
+      pctEl.style.color = phase.hex;
+      barEl.style.width = spent.toFixed(1) + '%';
+      barEl.style.background = phase.hex;
+
+      ageOut.textContent = step % 100 === 0 ? Math.round(age) : age.toFixed(1);
+
+      phaseTag.textContent       = phase.label;
+      phaseTag.style.color       = phase.hex;
+      phaseTag.style.borderColor = phase.hex;
+
+      chart.data.datasets[1].data = [{ x: age, y: parseFloat(remaining.toFixed(2)) }];
+      chart.data.datasets[1].pointBackgroundColor = phase.hex;
+      chart.update('none');
+    }
+
+    slider.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
